@@ -36,7 +36,17 @@
                     <td class="text-gray-500"><a href="{{ route('admin.products.index', ['category' => $c->id]) }}" class="hover:text-brand">{{ $c->products_count }} products</a></td>
                     <td><span class="rounded-full px-2 py-0.5 text-xs font-medium {{ $c->is_active ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-500' }}">{{ $c->is_active ? 'Visible' : 'Hidden' }}</span></td>
                     <td class="text-right pr-3 whitespace-nowrap">
-                        <button type="button" class="mr-3 text-xs font-semibold text-brand" data-edit='@json(['url' => route('admin.categories.update', $c), 'name' => $c->name, 'parent' => $c->parent_id, 'sort' => $c->sort_order, 'active' => $c->is_active, 'image' => (bool) $c->image])'>Edit</button>
+                        @php
+                            $editData = [
+                                'url' => route('admin.categories.update', $c),
+                                'name' => $c->name,
+                                'parent' => $c->parent_id,
+                                'sort' => $c->sort_order,
+                                'active' => (bool) $c->is_active,
+                                'image' => ! empty($c->image),
+                            ];
+                        @endphp
+                        <button type="button" class="mr-3 text-xs font-semibold text-brand" data-edit="{{ json_encode($editData) }}">Edit</button>
                         <form method="POST" action="{{ route('admin.categories.destroy', $c) }}" class="inline" onsubmit="return confirm('Delete this category? Its sub-categories move up one level and its products become uncategorised.')">@csrf @method('DELETE')<button class="text-red-500 text-xs">Delete</button></form>
                     </td>
                 </tr>
