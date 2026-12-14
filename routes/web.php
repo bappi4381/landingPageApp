@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Front\CheckoutController;
 use App\Http\Controllers\Front\PageController;
+use App\Http\Controllers\Front\ShopController;
 use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -45,13 +46,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('orders/{order}/resend', [OrderController::class, 'resend'])->name('orders.resend');
 
         Route::get('inventory', [InventoryController::class, 'index'])->name('inventory.index');
+        Route::get('inventory/movements', [InventoryController::class, 'movements'])->name('inventory.movements');
         Route::post('inventory/{variant}', [InventoryController::class, 'update'])->name('inventory.update');
     });
 
     // Admin only
     Route::middleware(EnsureAdmin::class.':admin')->group(function () {
+        Route::post('products/bulk', [ProductController::class, 'bulk'])->name('products.bulk');
+        Route::post('products/{product}/duplicate', [ProductController::class, 'duplicate'])->name('products.duplicate');
         Route::resource('products', ProductController::class)->except('show');
-        Route::resource('categories', CategoryController::class)->only(['index', 'store', 'destroy']);
+        Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        Route::get('inventory-export/stock', [InventoryController::class, 'exportStock'])->name('inventory.export');
+        Route::get('inventory-export/movements', [InventoryController::class, 'exportMovements'])->name('inventory.movements.export');
 
         Route::resource('pages', LandingPageController::class)->except('show');
         Route::post('pages/{page}/duplicate', [LandingPageController::class, 'duplicate'])->name('pages.duplicate');
@@ -74,6 +81,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 /* ------------------------------------------------------ Public / customer */
 Route::get('thank-you/{order:number}', [CheckoutController::class, 'thankYou'])->name('thankyou');
+Route::get('shop', [ShopController::class, 'index'])->name('shop');
+Route::get('category/{category:slug}', [ShopController::class, 'index'])->name('shop.category');
 Route::get('download/{token}', [CheckoutController::class, 'download'])->name('download');
 
 // Keep these last: {page:slug} matches any single segment.

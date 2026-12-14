@@ -11,6 +11,7 @@ use App\Models\Setting;
 use App\Payments\GatewayManager;
 use App\Payments\NotImplementedYet;
 use App\Services\DeliveryService;
+use App\Services\StockService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -76,6 +77,7 @@ class CheckoutController extends Controller
             return back()->withErrors(['phone' => 'Ei number theke ekhoni ekta order hoyeche. Amra apnake call korbo.'])->withInput();
         }
 
+        try {
         $order = DB::transaction(function () use ($data, $page, $product, $variant, $qty, $unit, $delivery, $digital) {
             $customer = Customer::updateOrCreate(
                 ['phone' => $data['phone']],
@@ -115,8 +117,20 @@ class CheckoutController extends Controller
                 'status' => 'pending',
             ]);
 
+            // Reserve the stock right now (row-locked, never below zero). It goes back if the order is cancelled or fails.
+            if (! $digital) {
+                app(StockService::class)->deduct($order->load('items'), strict: true);
+            }
+
             return $order;
         });
+        } catch (\RuntimeException $e) {
+            if ($e->getMessage() !== 'out_of_stock') {
+                throw $e;
+            }
+
+            return back()->withErrors(['variant_id' => 'Out of stock: ekhon ei quantity nei.'])->withInput();
+        }
 
         // Online gateways: hand over to the gateway driver.
         if ($gateways->isOnline($data['payment_method'])) {

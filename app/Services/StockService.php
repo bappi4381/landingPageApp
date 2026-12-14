@@ -6,13 +6,17 @@ use App\Models\Order;
 use App\Models\ProductVariant;
 use App\Models\StockMovement;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class StockService
 {
-    /** Take the ordered quantities out of stock (once per order). */
-    public function deduct(Order $order): void
+    /**
+     * Take the ordered quantities out of stock (once per order).
+     * $strict (used at checkout) refuses to go below zero, so two customers can never buy the last unit.
+     */
+    public function deduct(Order $order, bool $strict = false): void
     {
-        DB::transaction(function () use ($order) {
+        DB::transaction(function () use ($order, $strict) {
             foreach ($order->items as $item) {
                 $variant = $item->product_variant_id
                     ? ProductVariant::lockForUpdate()->find($item->product_variant_id)
@@ -20,6 +24,9 @@ class StockService
                 $qty = $item->quantity - $item->refunded_qty;
                 if (! $variant || $qty < 1) {
                     continue;
+                }
+                if ($strict && $variant->stock < $qty) {
+                    throw new RuntimeException('out_of_stock');
                 }
                 $variant->decrement('stock', $qty);
                 StockMovement::create([
@@ -60,9 +67,9 @@ class StockService
     }
 
     /** Manual stock update, e.g. after a sale from the physical shop. */
-    public function setStock(ProductVariant $variant, int $newStock, ?string $note = null): void
+    public function setStock(ProductVariant $variant, int $newStock, ?string $note = null, ?string $supplier = null): void
     {
-        DB::transaction(function () use ($variant, $newStock, $note) {
+        DB::transaction(function () use ($variant, $newStock, $note, $supplier) {
             $change = $newStock - $variant->stock;
             $variant->update(['stock' => $newStock]);
             if ($change !== 0) {
@@ -71,6 +78,7 @@ class StockService
                     'change' => $change,
                     'reason' => 'manual',
                     'note' => $note,
+                    'supplier' => $supplier,
                 ]);
             }
         });

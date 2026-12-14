@@ -45,6 +45,10 @@ class DatabaseSeeder extends Seeder
         foreach (['T-shirt', 'Juta', 'Modhu', 'Course', 'Book'] as $name) {
             $cats[$name] = Category::create(['name' => $name, 'slug' => \Illuminate\Support\Str::slug($name)]);
         }
+        // Example of sub-categories: T-shirt and Juta sit under Fashion.
+        $fashion = Category::create(['name' => 'Fashion', 'slug' => 'fashion']);
+        $cats['T-shirt']->update(['parent_id' => $fashion->id]);
+        $cats['Juta']->update(['parent_id' => $fashion->id]);
 
         // ---- Products
         $course = Product::create(['category_id' => $cats['Course']->id, 'name' => 'Laravel Course', 'slug' => 'laravel-course', 'type' => 'digital', 'price' => 1990, 'offer_price' => 1490, 'access_url' => 'https://example.com/course', 'description' => 'Zero theke project, bangla-te.']);

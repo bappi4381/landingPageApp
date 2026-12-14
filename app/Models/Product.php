@@ -14,6 +14,7 @@ class Product extends Model
         'price' => 'decimal:2',
         'offer_price' => 'decimal:2',
         'is_active' => 'boolean',
+        'gallery' => 'array',
     ];
 
     public function category(): BelongsTo
@@ -39,6 +40,11 @@ class Product extends Model
     public function landingPages(): HasMany
     {
         return $this->hasMany(LandingPage::class);
+    }
+
+    public function imageUrl(): ?string
+    {
+        return $this->image ? asset($this->image) : null;
     }
 
     public function isDigital(): bool

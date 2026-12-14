@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 class LandingPageController extends Controller
 {
     /** Words that would clash with fixed routes. */
-    protected array $reserved = ['admin', 'thank-you', 'download', 'login', 'storage', 'up', 'uploads', 'css'];
+    protected array $reserved = ['admin', 'thank-you', 'download', 'login', 'storage', 'up', 'uploads', 'css', 'shop', 'category'];
 
     public const SORTS = ['newest' => 'Newest', 'orders' => 'Most orders', 'slug' => 'URL A-Z'];
 
@@ -90,7 +90,7 @@ class LandingPageController extends Controller
                 continue;
             }
 
-            $items = collect(preg_split('/\R/u', $row['items'] ?? ''))->map(fn ($l) => trim($l))->filter();
+            $items = collect(preg_split('/\R/', $row['items'] ?? ''))->map(fn ($l) => trim($l))->filter();
             $image = $section->content['image'] ?? null;
 
             if ($section->type === 'gallery') {
