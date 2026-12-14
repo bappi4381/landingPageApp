@@ -18,6 +18,25 @@
 @endphp
 
 @section('content')
+@php
+    $hour = (int) now()->format('G');
+    $hello = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
+    $first = explode(' ', trim(auth()->user()->name ?? 'there'))[0];
+@endphp
+<section class="hero mb-5" aria-label="Welcome">
+    <div class="min-w-0">
+        <p class="text-sm text-white/70">{{ now()->format('l, d F') }}</p>
+        <h2 class="truncate text-xl font-bold sm:text-2xl">{{ $hello }}, {{ $first }}</h2>
+        <p class="mt-1 text-sm text-white/80">Aj <strong>{{ number_format($ordersToday) }}</strong> ta order, <strong>{{ $taka($salesToday) }}</strong> sales. {{ $pendingDelivery }} ta delivery cholche.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+        <a href="{{ route('admin.orders.index', ['status' => 'pending']) }}" class="hero-btn">Pending orders</a>
+        @if (auth()->user()->role === 'admin')
+            <a href="{{ route('admin.products.create') }}" class="hero-btn">+ Product</a>
+            <a href="{{ route('admin.pages.create') }}" class="hero-btn hero-btn-solid">+ Landing page</a>
+        @endif
+    </div>
+</section>
 <section class="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Needs attention">
     @foreach ($attention as [$label, $count, $url])
         <a href="{{ $url }}" class="card flex items-center gap-3 p-4 transition hover:border-brand-300">

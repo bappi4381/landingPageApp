@@ -42,16 +42,22 @@
                 @endforeach
             </nav>
         @endforeach
-        <form method="POST" action="{{ route('admin.logout') }}" class="mt-auto">
-            @csrf
-            <button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/70 hover:bg-white/10"><x-icon name="logout" /> <span class="lbl">Log out</span></button>
-        </form>
+        <div class="mt-auto border-t border-white/10 pt-3">
+            <div class="flex items-center gap-3 px-2 pb-2">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/15 text-sm font-semibold">{{ strtoupper(substr($user->name ?? 'A', 0, 1)) }}</span>
+                <div class="lbl min-w-0 leading-tight"><p class="truncate text-sm font-semibold">{{ $user->name ?? '' }}</p><p class="text-xs capitalize text-slate-400">{{ $user->role ?? '' }}</p></div>
+            </div>
+            <form method="POST" action="{{ route('admin.logout') }}">
+                @csrf
+                <button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/70 hover:bg-white/10"><x-icon name="logout" /> <span class="lbl">Log out</span></button>
+            </form>
+        </div>
     </aside>
 
     <div class="flex-1 min-w-0">
         {{-- Top bar --}}
         <header class="sticky top-0 z-30 mb-5 flex items-center gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-8">
-            <h1 class="truncate text-lg font-semibold">@yield('heading', 'Dashboard')</h1>
+            <div class="min-w-0"><h1 class="truncate text-lg font-semibold leading-tight">@yield('heading', 'Dashboard')</h1><p class="hidden text-xs text-slate-400 sm:block">{{ now()->format('l, d F Y') }}</p></div>
             <button type="button" id="searchBtn" class="ml-auto flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500 hover:border-brand-300 md:w-80" aria-haspopup="dialog">
                 <x-icon name="search" class="h-4 w-4" />
                 <span class="hidden flex-1 text-left md:block">Search orders, customers…</span>
@@ -75,10 +81,10 @@
         </nav>
         <main class="px-4 sm:px-8 pb-10">
             @if (session('success'))
-                <div class="mb-4 rounded-xl bg-green-50 border border-green-200 text-green-800 px-4 py-3 text-sm">{{ session('success') }}</div>
+                <div data-flash class="flash mb-4 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="status"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-green-600 text-xs text-white" aria-hidden="true">✓</span><span class="flex-1">{{ session('success') }}</span><button type="button" class="text-green-700/70 hover:text-green-900" onclick="this.parentElement.remove()" aria-label="Dismiss">✕</button></div>
             @endif
             @if (session('error'))
-                <div class="mb-4 rounded-xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 text-sm">{{ session('error') }}</div>
+                <div class="flash mb-4 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-red-600 text-xs text-white" aria-hidden="true">!</span><span class="flex-1">{{ session('error') }}</span><button type="button" class="text-red-700/70 hover:text-red-900" onclick="this.parentElement.remove()" aria-label="Dismiss">✕</button></div>
             @endif
             @if ($errors->any())
                 <div class="mb-4 rounded-xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 text-sm">
@@ -103,6 +109,26 @@
         try { localStorage.setItem('sideMini', root.classList.contains('mini') ? '1' : '0'); } catch (e) {}
     });
 })();
+</script>
+<script>
+// Tables turn into cards on phones: each cell gets its column name as a label.
+document.querySelectorAll('main table.data-table').forEach(t => {
+    const heads = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    if (!heads.length) return;
+    t.classList.add('stack');
+    t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => {
+        if (td.colSpan > 1) { td.classList.add('stack-full'); return; }
+        if (!heads[i]) return;
+        td.dataset.label = heads[i];
+        // Move (not copy) the cell's content into one wrapper so listeners stay attached and <br> lines stay together.
+        const cell = document.createElement('span');
+        cell.className = 'cell';
+        while (td.firstChild) cell.appendChild(td.firstChild);
+        td.appendChild(cell);
+    }));
+});
+// Success messages fade away by themselves.
+document.querySelectorAll('[data-flash]').forEach(el => setTimeout(() => { el.style.transition = 'opacity .4s'; el.style.opacity = 0; setTimeout(() => el.remove(), 450); }, 6000));
 </script>
 <x-search-palette />
 </body>
