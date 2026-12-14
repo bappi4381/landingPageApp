@@ -6,6 +6,7 @@
         <button type="button" class="rounded border border-slate-200 px-2 text-xs text-slate-500" onclick="this.closest('dialog').close()">Esc</button>
     </div>
     <div id="paletteList" class="max-h-[60vh] overflow-y-auto p-2" aria-live="polite"></div>
+    <div class="flex items-center gap-4 border-t border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-500"><span><kbd class="rounded border border-slate-200 bg-white px-1.5">↑</kbd> <kbd class="rounded border border-slate-200 bg-white px-1.5">↓</kbd> move</span><span><kbd class="rounded border border-slate-200 bg-white px-1.5">Enter</kbd> open</span><span class="ml-auto">Orders, customers, products, pages</span></div>
 </dialog>
 <script>
 (() => {

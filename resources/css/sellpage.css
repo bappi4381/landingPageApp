@@ -5,6 +5,29 @@
 @layer base {
   :focus-visible { outline: 2px solid #2F6FED; outline-offset: 2px; }
   [x-cloak] { display: none; }
+
+  /* ---- Form fields: every input, select and textarea in the admin looks the same ---- */
+  main :is(input, select, textarea):not([type=checkbox], [type=radio], [type=file], [type=hidden], [type=range], [type=color], [type=submit], [type=button], .raw) {
+    min-height: 2.5rem; border: 1px solid #cbd5e1; border-radius: .625rem; background-color: #fff;
+    padding: .5rem .75rem; font-size: .875rem; line-height: 1.25rem; color: #0F1B33;
+    box-shadow: 0 1px 1px rgba(15, 27, 51, .04); transition: border-color .15s, box-shadow .15s, background-color .15s;
+  }
+  main :is(input, select, textarea):not([type=checkbox], [type=radio], [type=file], [type=hidden], [type=range], [type=color], .raw):hover { border-color: #94a3b8; }
+  main :is(input, select, textarea):not([type=checkbox], [type=radio], [type=file], [type=hidden], [type=range], [type=color], .raw):focus { border-color: #2F6FED; outline: none; box-shadow: 0 0 0 3px rgba(47, 111, 237, .18); }
+  main :is(input, select, textarea):not([type=checkbox], [type=radio], [type=file], [type=hidden], [type=range], [type=color], .raw):user-invalid { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, .12); }
+  main :is(input, select, textarea):disabled { background-color: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+  main textarea { min-height: 5rem; line-height: 1.5; }
+  main select:not(.raw) {
+    appearance: none; padding-right: 2.25rem; cursor: pointer; background-repeat: no-repeat; background-position: right .7rem center; background-size: 1.1rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 7.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+  }
+  main input[type=search] { -webkit-appearance: none; appearance: none; }
+  main input[type=file] { width: 100%; border: 1px dashed #cbd5e1; border-radius: .625rem; background: #f8fafc; padding: .4rem; font-size: .8125rem; color: #475569; }
+  main input[type=file]::file-selector-button { margin-right: .75rem; border: 0; border-radius: .5rem; background: #EFF5FF; padding: .45rem .8rem; font-weight: 600; color: #1D48A6; cursor: pointer; }
+  main input[type=file]::file-selector-button:hover { background: #DBE8FE; }
+  main input[type=checkbox], main input[type=radio] { width: 1rem; height: 1rem; accent-color: #2F6FED; cursor: pointer; flex-shrink: 0; }
+  main label.text-sm.font-medium { display: block; margin-bottom: .3rem; font-size: .8125rem; font-weight: 600; color: #334155; }
+  dialog::backdrop { background: rgba(19, 35, 74, .5); backdrop-filter: blur(2px); }
 }
 @layer components {
   .btn { @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition cursor-pointer list-none; }
@@ -24,6 +47,33 @@
   .nav-link { @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white; }
   .nav-link.active { @apply bg-brand text-white; }
 }
+/* ---- Filter bar ---- */
+.fbar-top { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .75rem; }
+.fbar-search { position: relative; display: block; flex: 1 1 260px; min-width: 0; }
+.fbar-search input[type=search] { width: 100%; height: 2.75rem; padding-left: 2.6rem; padding-right: 2.6rem; background-color: #f8fafc; }
+main .fbar-search input[type=search] { padding-left: 2.6rem; padding-right: 2.6rem; background-color: #f8fafc; }
+main .fbar-search input[type=search]:focus { background-color: #fff; }
+.fbar-icon { position: absolute; left: .9rem; top: .85rem; width: 1.1rem; height: 1.1rem; color: #94a3b8; pointer-events: none; }
+.fbar-kbd { position: absolute; right: .7rem; top: .7rem; border: 1px solid #e2e8f0; border-radius: .375rem; background: #fff; padding: .05rem .45rem; font-size: .75rem; color: #94a3b8; }
+.fbar-x { position: absolute; right: .5rem; top: .55rem; display: grid; place-items: center; width: 1.65rem; height: 1.65rem; border-radius: 9999px; font-size: .75rem; color: #64748b; }
+.fbar-x:hover { background: #e2e8f0; }
+.fbar-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; border-top: 1px solid #eef2f7; background: rgba(248, 250, 252, .7); padding: .75rem; }
+@media (min-width: 768px) { .fbar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .fbar-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } }
+.fl { display: block; min-width: 0; }
+.fl > span { display: block; margin-bottom: .25rem; font-size: .6875rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #64748b; }
+.fl select, .fl input { width: 100%; }
+main .fl :is(select, input).is-set { border-color: #2F6FED; background-color: #EFF5FF; }
+.fbar-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; border-top: 1px solid #eef2f7; padding: .65rem .75rem; }
+
+/* ---- Pagination ---- */
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; font-size: .875rem; color: #64748b; }
+.pager-list { display: flex; flex-wrap: wrap; gap: .35rem; }
+.pg { display: inline-flex; min-width: 2.25rem; height: 2.25rem; align-items: center; justify-content: center; border: 1px solid #e2e8f0; border-radius: .5rem; background: #fff; padding: 0 .7rem; font-weight: 600; color: #0F1B33; }
+a.pg:hover { border-color: #93BBFD; background: #EFF5FF; }
+.pg.on { border-color: #2F6FED; background: #2F6FED; color: #fff; }
+.pg.off { color: #cbd5e1; }
+
 #side { transition: width .2s; }
 .mini #side { width: 4.75rem; padding-left: .75rem; padding-right: .75rem; }
 .mini #side .lbl { display: none; }

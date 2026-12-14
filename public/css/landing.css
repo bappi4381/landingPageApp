@@ -127,3 +127,10 @@ body { padding-bottom: 76px; }
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* v4: clearer checkout fields */
+.checkout input:not([type=radio]):hover, .checkout select:hover, .checkout textarea:hover { border-color: #8fa59b; }
+.checkout input:not([type=radio]):focus, .checkout select:focus, .checkout textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(22, 120, 80, .18); }
+.checkout input:not([type=radio]):user-invalid, .checkout select:user-invalid, .checkout textarea:user-invalid { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, .12); }
+.checkout select { appearance: none; padding-right: 38px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2364748b'%3E%3Cpath d='M5.5 7.5 10 12l4.5-4.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; }
+.checkout ::placeholder { color: #94a3b8; }
